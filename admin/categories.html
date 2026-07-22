@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="إدارة التصنيفات - مكتبتي">
+    <title>إدارة التصنيفات - مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="alternate icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h2>لوحة التحكم</h2>
+                <p>مكتبتي</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> الإحصائيات</a></li>
+                    <li><a href="products.html"><i class="fas fa-book"></i> المنتجات</a></li>
+                    <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> الطلبات</a></li>
+                    <li><a href="categories.html" class="active"><i class="fas fa-folder"></i> التصنيفات</a></li>
+                    <li><a href="settings.html"><i class="fas fa-cog"></i> الإعدادات</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../index.html" target="_blank"><i class="fas fa-external-link-alt"></i> عرض المتجر</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>إدارة التصنيفات</h1>
+                <div class="admin-user">
+                    <span id="admin-email">admin@maktabti.com</span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Add Category Button -->
+                <div class="admin-section">
+                    <div class="section-header">
+                        <h2>التصنيفات</h2>
+                        <button class="btn btn-primary" onclick="showCategoryForm()">
+                            <i class="fas fa-plus"></i> إضافة تصنيف جديد
+                        </button>
+                    </div>
+
+                    <!-- Categories Table -->
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>الوصف</th>
+                                    <th>عدد المنتجات</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categories-table">
+                                <!-- Categories will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Category Form Modal -->
+    <div class="modal" id="category-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 id="modal-title">إضافة تصنيف جديد</h3>
+                <button class="modal-close" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="category-form" class="admin-form">
+                    <input type="hidden" id="category-id">
+                    
+                    <div class="form-group">
+                        <label for="category-name">اسم التصنيف (عربي) *</label>
+                        <input type="text" id="category-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category-name-en">اسم التصنيف (إنجليزي)</label>
+                        <input type="text" id="category-name-en" placeholder="Category name in English">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category-description">الوصف (عربي)</label>
+                        <textarea id="category-description" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category-description-en">الوصف (إنجليزي)</label>
+                        <textarea id="category-description-en" rows="2" placeholder="Description in English"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="category-visible" checked> ظاهر للمستخدمين
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/supabase-client.js"></script>
+    <script src="../js/placeholder.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="categories.js"></script>
+    
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<script>
+function toggleSidebar() {
+    document.querySelector('.admin-sidebar').classList.toggle('active');
+    document.getElementById('sidebar-overlay').classList.toggle('active');
+}
+
+function closeSidebar() {
+    document.querySelector('.admin-sidebar').classList.remove('active');
+    document.getElementById('sidebar-overlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
+

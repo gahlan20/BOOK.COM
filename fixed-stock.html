@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="الكتب المتاحة — مكتبتي">
+    <title>الكتب المتاحة — مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231F2D3D'/><text x='16' y='23' text-anchor='middle' fill='%23C9A227' font-size='18' font-family='serif' font-weight='bold'>م</text></svg>">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo-link"><div class="logo-icon">م</div><span class="logo-text">مكتبتي</span></a>
+                <div class="header-search"><div class="search-bar"><input type="text" id="search-input" placeholder="ابحث..."><button type="button" id="search-btn"><i class="fas fa-search"></i></button></div></div>
+                <div class="header-actions">
+                    <a href="cart.html" class="cart-btn"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cart-count">0</span></a>
+                    <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+        <nav class="main-nav"><div class="container"><ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="single-copy.html">نسخة واحدة</a></li>
+            <li><a href="fixed-stock.html" class="active">الكتب المتاحة</a></li>
+            
+            <li><a href="categories.html">التصنيفات</a></li>
+        </ul></div></nav>
+        <nav class="mobile-nav" id="mobile-nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="fixed-stock.html" class="active">الكتب المتاحة</a>
+            <a href="single-copy.html">نسخة واحدة</a>
+            <a href="categories.html">التصنيفات</a>
+        </nav>
+    </header>
+
+    <section class="page-header geo-pattern">
+        <div class="container">
+            <h1><i class="fas fa-books" style="color:var(--gold);margin-left:10px"></i>الكتب المتاحة</h1>
+            <p>تصفح مجموعتنا من الكتب العربية المختارة</p>
+        </div>
+    </section>
+
+    <div class="section-wrapper bg-ivory">
+        <div class="container">
+            <!-- Filters -->
+            <div class="filters-bar">
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label>التصنيف</label>
+                        <select id="category-filter"><option value="">جميع التصنيفات</option></select>
+                    </div>
+                    <div class="filter-group">
+                        <label>السعر من</label>
+                        <input type="number" id="price-min" placeholder="0" min="0">
+                    </div>
+                    <div class="filter-group">
+                        <label>السعر إلى</label>
+                        <input type="number" id="price-max" placeholder="أي سعر" min="0">
+                    </div>
+                    <div class="filter-group">
+                        <label>الحالة</label>
+                        <select id="availability-filter">
+                            <option value="">الكل</option>
+                            <option value="available">متاح</option>
+                            <option value="unavailable">غير متاح</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="justify-content:flex-end">
+                        <button type="button" class="btn btn-primary" id="apply-filters"><i class="fas fa-filter"></i> تطبيق</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products header -->
+            <div class="products-header">
+                <span class="products-count-label" id="products-count">جاري التحميل...</span>
+                <div class="sort-group">
+                    <label>ترتيب:</label>
+                    <select id="sort-by">
+                        <option value="newest">الأحدث</option>
+                        <option value="price-low">السعر ↑</option>
+                        <option value="price-high">السعر ↓</option>
+                        <option value="name">الاسم</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="products-grid" id="products-grid"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container">
+        <div class="footer-top">
+            <div class="footer-brand"><div class="logo-text">مكتبتي</div><p id="footer-about">مكتبتي — وجهتك للكتب العربية</p><div class="footer-social"><a href="#" id="facebook-link"><i class="fab fa-facebook-f"></i></a><a href="#" id="instagram-link"><i class="fab fa-instagram"></i></a><a href="#" id="twitter-link"><i class="fab fa-twitter"></i></a></div></div>
+            <div class="footer-col"><h4>روابط سريعة</h4><ul><li><a href="index.html">الرئيسية</a></li><li><a href="fixed-stock.html">الكتب المتاحة</a></li><li><a href="single-copy.html">نسخة واحدة</a></li><li><a href="categories.html">التصنيفات</a></li></ul></div>
+            <div class="footer-col"><h4>تواصل معنا</h4><p id="footer-contact">info@maktabti.com</p></div>
+            <div class="footer-col"><h4>المتجر</h4><ul><li><a href="cart.html">السلة</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><span>© 2024 مكتبتي</span><span class="footer-ornament">✦ ✦ ✦</span></div>
+    </div></footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/placeholder.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/fixed-stock.js"></script>
+    <script>document.getElementById('menu-toggle').addEventListener('click',()=>document.getElementById('mobile-nav').classList.toggle('open'));</script>
+</body>
+</html>

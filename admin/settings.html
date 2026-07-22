@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="الإعدادات - مكتبتي">
+    <title>الإعدادات - مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="alternate icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h2>لوحة التحكم</h2>
+                <p>مكتبتي</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> الإحصائيات</a></li>
+                    <li><a href="products.html"><i class="fas fa-book"></i> المنتجات</a></li>
+                    <li><a href="orders.html"><i class="fas fa-shopping-bag"></i> الطلبات</a></li>
+                    <li><a href="categories.html"><i class="fas fa-folder"></i> التصنيفات</a></li>
+                    <li><a href="settings.html" class="active"><i class="fas fa-cog"></i> الإعدادات</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../index.html" target="_blank"><i class="fas fa-external-link-alt"></i> عرض المتجر</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>الإعدادات</h1>
+                <div class="admin-user">
+                    <span id="admin-email">admin@maktabti.com</span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Website Settings -->
+                <div class="admin-section">
+                    <h2>إعدادات الموقع</h2>
+                    <form id="website-settings-form" class="admin-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="site-name">اسم الموقع *</label>
+                                <input type="text" id="site-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="currency">العملة</label>
+                                <input type="text" id="currency" value="EGP">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="about-text">نبذة عن الموقع</label>
+                            <textarea id="about-text" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact-email">البريد الإلكتروني للتواصل</label>
+                            <input type="email" id="contact-email">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact-phone">رقم الهاتف للتواصل</label>
+                            <input type="tel" id="contact-phone">
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Social Media Settings -->
+                <div class="admin-section">
+                    <h2>روابط التواصل الاجتماعي</h2>
+                    <form id="social-settings-form" class="admin-form">
+                        <div class="form-group">
+                            <label for="facebook-url">رابط فيسبوك</label>
+                            <input type="url" id="facebook-url" placeholder="https://facebook.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="instagram-url">رابط إنستجرام</label>
+                            <input type="url" id="instagram-url" placeholder="https://instagram.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="twitter-url">رابط تويتر</label>
+                            <input type="url" id="twitter-url" placeholder="https://twitter.com/...">
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Shipping Settings -->
+                <div class="admin-section">
+                    <h2>إعدادات الشحن</h2>
+                    <form id="shipping-settings-form" class="admin-form">
+                        <div class="form-group">
+                            <label for="pickup-message">رسالة الاستلام من المتجر</label>
+                            <textarea id="pickup-message" rows="3" placeholder="الاستمتاع متاح كل يوم السبت في موقعنا المحدد"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enable-egypt-post" checked> تفعيل بريد مصر
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enable-courier" checked> تفعيل شركات الشحن
+                            </label>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Service Fee -->
+                <div class="admin-section">
+                    <h2>رسوم الخدمة</h2>
+                    <form id="fee-settings-form" class="admin-form">
+                        <div class="form-group">
+                            <label for="service-fee">رسوم الخدمة (ج.م) *</label>
+                            <input type="number" id="service-fee" min="0" step="1" value="5" required>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Logo Upload -->
+                <div class="admin-section">
+                    <h2>شعار الموقع</h2>
+                    <div class="form-group">
+                        <label>رفع الشعار</label>
+                        <div class="image-upload" onclick="document.getElementById('logo-upload').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>انقر لرفع الشعار</p>
+                            <input type="file" id="logo-upload" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
+                        </div>
+                        <div id="logo-preview"></div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="admin-section">
+                    <button type="button" class="btn btn-primary btn-large" onclick="saveAllSettings()">
+                        <i class="fas fa-save"></i> حفظ جميع الإعدادات
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/supabase-client.js"></script>
+    <script src="../js/placeholder.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="settings.js"></script>
+    
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<script>
+function toggleSidebar() {
+    document.querySelector('.admin-sidebar').classList.toggle('active');
+    document.getElementById('sidebar-overlay').classList.toggle('active');
+}
+
+function closeSidebar() {
+    document.querySelector('.admin-sidebar').classList.remove('active');
+    document.getElementById('sidebar-overlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
+

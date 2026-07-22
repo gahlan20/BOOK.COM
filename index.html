@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="مكتبتي — متجر الكتب العربي الفاخر">
+    <title>مكتبتي — متجر الكتب العربي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231F2D3D'/><text x='16' y='23' text-anchor='middle' fill='%23C9A227' font-size='18' font-family='serif' font-weight='bold'>م</text></svg>">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="site-header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo-link">
+                    <div class="logo-icon">م</div>
+                    <span class="logo-text">مكتبتي</span>
+                </a>
+                <div class="header-search">
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="ابحث عن كتاب، مؤلف، أو تصنيف...">
+                        <button type="button" id="search-btn"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a href="cart.html" class="cart-btn" title="السلة">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="cart-count" id="cart-count">0</span>
+                    </a>
+                    <!-- Lang switcher injected by i18n.js -->
+                    <button class="menu-toggle" id="menu-toggle" aria-label="القائمة"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+        <nav class="main-nav" id="desktop-nav">
+            <div class="container">
+                <ul>
+                    <li><a href="index.html" class="active">الرئيسية</a></li>
+                     <li><a href="single-copy.html">نسخة واحدة</a></li>
+                    <li><a href="fixed-stock.html">الكتب المتاحة</a></li>
+                   
+                    <li><a href="categories.html">التصنيفات</a></li>
+                </ul>
+            </div>
+        </nav>
+        <nav class="mobile-nav" id="mobile-nav">
+            <a href="index.html" class="active">الرئيسية</a>
+            <a href="fixed-stock.html">الكتب المتاحة</a>
+            <a href="single-copy.html">نسخة واحدة</a>
+            <a href="categories.html">التصنيفات</a>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero-banner geo-pattern">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge"><i class="fas fa-star"></i> مكتبة عربية فاخرة</div>
+                <h1>اكتشف عالم <span class="highlight">الكتب العربية</span></h1>
+                <p>نسخ وحيدة نادرة وكتب مختارة بعناية — اكتشف كنوز المعرفة العربية في مكان واحد</p>
+                <div class="hero-actions">
+                    <a href="single-copy.html" class="btn btn-gold btn-lg">
+                        <i class="fas fa-book-open"></i> تصفح الكتب
+                    </a>
+                    <a href="categories.html" class="btn btn-ghost btn-lg" style="border-color:rgba(255,255,255,0.25);color:white;">
+                        <i class="fas fa-th-large"></i> التصنيفات
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="text-center">
+                        <div class="hero-stat-num" id="stat-books">—</div>
+                        <div class="hero-stat-lbl">كتاب متاح</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="hero-stat-num" id="stat-singles">—</div>
+                        <div class="hero-stat-lbl">نسخة وحيدة</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="hero-stat-num" id="stat-cats">—</div>
+                        <div class="hero-stat-lbl">تصنيف</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Single Copies Section -->
+    <section class="section-wrapper bg-ivory">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-gem title-icon"></i>
+                نسخ وحيدة
+            </h2>
+            <div class="products-grid" id="single-copy-products">
+                <!-- skeleton -->
+                <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line w-75" style="margin-top:12px"></div><div class="skeleton skeleton-line w-50"></div></div>
+                <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line w-75" style="margin-top:12px"></div><div class="skeleton skeleton-line w-50"></div></div>
+                <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line w-75" style="margin-top:12px"></div><div class="skeleton skeleton-line w-50"></div></div>
+                <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-line w-75" style="margin-top:12px"></div><div class="skeleton skeleton-line w-50"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <div class="logo-text">مكتبتي</div>
+                    <p id="footer-about">مكتبتي — وجهتك المثالية للكتب العربية النادرة والمختارة</p>
+                    <div class="footer-social">
+                        <a href="#" id="facebook-link" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" id="instagram-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" id="twitter-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="fixed-stock.html">الكتب المتاحة</a></li>
+                        <li><a href="single-copy.html">نسخة واحدة</a></li>
+                        <li><a href="categories.html">التصنيفات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>تواصل معنا</h4>
+                    <p id="footer-contact">info@maktabti.com</p>
+                </div>
+                <div class="footer-col">
+                    <h4>المتجر</h4>
+                    <ul>
+                        <li><a href="cart.html">سلة التسوق</a></li>
+                        <li><a href="checkout.html">إتمام الطلب</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2024 مكتبتي. جميع الحقوق محفوظة.</span>
+                <span class="footer-ornament">✦ ✦ ✦</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/placeholder.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/home.js"></script>
+    <script>
+    // Mobile menu toggle
+    document.getElementById('menu-toggle').addEventListener('click', function() {
+        document.getElementById('mobile-nav').classList.toggle('open');
+    });
+    // Load stats
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const c = getSupabase();
+            if (!c) return;
+            const [{ count: books }, { count: singles }, { count: cats }] = await Promise.all([
+                c.from('products').select('id',{count:'exact',head:true}).eq('type','normal').eq('available',true).eq('visible',true),
+                c.from('products').select('id',{count:'exact',head:true}).eq('type','single').eq('available',true).eq('visible',true),
+                c.from('categories').select('id',{count:'exact',head:true}).eq('visible',true)
+            ]);
+            document.getElementById('stat-books').textContent   = books   || 0;
+            document.getElementById('stat-singles').textContent = singles || 0;
+            document.getElementById('stat-cats').textContent    = cats    || 0;
+        } catch(e) {}
+    });
+    </script>
+</body>
+</html>

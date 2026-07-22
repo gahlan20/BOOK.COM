@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="إتمام الطلب — مكتبتي">
+    <title>إتمام الطلب — مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231F2D3D'/><text x='16' y='23' text-anchor='middle' fill='%23C9A227' font-size='18' font-family='serif' font-weight='bold'>م</text></svg>">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo-link"><div class="logo-icon">م</div><span class="logo-text">مكتبتي</span></a>
+                <div class="header-search"><div class="search-bar"><input type="text" id="search-input" placeholder="ابحث..."><button type="button" id="search-btn"><i class="fas fa-search"></i></button></div></div>
+                <div class="header-actions">
+                    <a href="cart.html" class="cart-btn"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cart-count">0</span></a>
+                    <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+        <nav class="main-nav"><div class="container"><ul>
+            <li><a href="index.html">الرئيسية</a></li>
+              <li><a href="single-copy.html">نسخة واحدة</a></li>
+            <li><a href="fixed-stock.html">الكتب المتاحة</a></li>
+          
+            <li><a href="categories.html">التصنيفات</a></li>
+        </ul></div></nav>
+        <nav class="mobile-nav" id="mobile-nav">
+            <a href="index.html">الرئيسية</a><a href="fixed-stock.html">الكتب المتاحة</a>
+            <a href="single-copy.html">نسخة واحدة</a><a href="categories.html">التصنيفات</a>
+        </nav>
+    </header>
+
+    <section class="page-header geo-pattern">
+        <div class="container">
+            <h1><i class="fas fa-credit-card" style="color:var(--gold);margin-left:10px"></i>إتمام الطلب</h1>
+            <p>أكمل بياناتك لاستلام طلبك</p>
+        </div>
+    </section>
+
+    <div class="section-wrapper bg-ivory">
+        <div class="container">
+            <div class="checkout-layout">
+                <!-- Form -->
+                <div>
+                    <form id="checkout-form">
+                        <!-- Customer Info -->
+                        <div class="form-card">
+                            <div class="form-card-header">
+                                <i class="fas fa-user-circle"></i>
+                                <h3>معلومات العميل</h3>
+                            </div>
+                            <div class="form-card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>الاسم الكامل <span class="req">*</span></label>
+                                        <input type="text" id="customer-name" name="customer_name" required placeholder="أدخل اسمك الكامل">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>رقم الموبايل <span class="req">*</span></label>
+                                        <input type="tel" id="customer-mobile" name="mobile" required placeholder="01xxxxxxxxx">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>اسم حساب فيسبوك <span class="req">*</span></label>
+                                    <input type="text" id="customer-facebook" name="facebook_name" required placeholder="اسمك على فيسبوك">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Delivery Method -->
+                        <div class="form-card">
+                            <div class="form-card-header">
+                                <i class="fas fa-truck"></i>
+                                <h3>طريقة التوصيل</h3>
+                            </div>
+                            <div class="form-card-body">
+                                <div class="delivery-options">
+                                    <label class="delivery-option">
+                                        <input type="radio" name="delivery_method" value="pickup" checked onchange="toggleDeliveryMethod()">
+                                        <div class="delivery-option-content">
+                                            <i class="fas fa-store"></i>
+                                            <span>استلام من المتجر</span>
+                                        </div>
+                                    </label>
+                                    <label class="delivery-option">
+                                        <input type="radio" name="delivery_method" value="shipping" onchange="toggleDeliveryMethod()">
+                                        <div class="delivery-option-content">
+                                            <i class="fas fa-shipping-fast"></i>
+                                            <span>شحن إلى العنوان</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pickup Message -->
+                        <div class="form-card" id="pickup-section">
+                            <div class="form-card-body">
+                                <div class="pickup-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p id="pickup-message-text">الاستلام متاح كل يوم السبت في موقعنا المحدد</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shipping Details -->
+                        <div class="form-card" id="shipping-section" style="display:none">
+                            <div class="form-card-header">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h3>تفاصيل الشحن</h3>
+                            </div>
+                            <div class="form-card-body">
+                                <div class="form-group">
+                                    <label>نوع الشحن <span class="req">*</span></label>
+                                    <select id="shipping-type" name="shipping_type" onchange="toggleShippingType()">
+                                        <option value="">اختر نوع الشحن</option>
+                                        <option value="egypt_post_ems">بريد مصر - EMS (سريع)</option>
+                                        <option value="egypt_post_easybox">بريد مصر - Easy Box</option>
+                                        <option value="egypt_post_regular">بريد مصر - عادي</option>
+                                        <option value="courier">شركة شحن</option>
+                                    </select>
+                                </div>
+                                <div id="egypt-post-details" style="display:none">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>المحافظة <span class="req">*</span></label>
+                                            <select id="governorate" name="governorate">
+                                                <option value="">اختر المحافظة</option>
+                                                <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option>
+                                                <option>الدقهلية</option><option>الشرقية</option><option>المنوفية</option>
+                                                <option>القليوبية</option><option>الغربية</option><option>البحيرة</option>
+                                                <option>أسيوط</option><option>سوهاج</option><option>قنا</option>
+                                                <option>الأقصر</option><option>أسوان</option><option>بني سويف</option>
+                                                <option>الفيوم</option><option>المنيا</option><option>الإسماعيلية</option>
+                                                <option>بورسعيد</option><option>دمياط</option><option>كفر الشيخ</option>
+                                                <option>الوادي الجديد</option><option>مطروح</option>
+                                                <option>شمال سيناء</option><option>جنوب سيناء</option><option>البحر الأحمر</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>مكتب البريد <span class="req">*</span></label>
+                                            <input type="text" id="post-office" name="post_office" placeholder="اسم مكتب البريد">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>الرمز البريدي</label>
+                                        <input type="text" id="postal-code" name="postal_code" placeholder="الرمز البريدي (اختياري)">
+                                    </div>
+                                </div>
+                                <div id="courier-details" style="display:none">
+                                    <div class="form-group">
+                                        <label>عنوان الشحن الكامل <span class="req">*</span></label>
+                                        <textarea id="shipping-address" name="shipping_address" rows="3" placeholder="المحافظة / المدينة / الحي / الشارع / رقم المبنى"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="form-card">
+                            <div class="form-card-header">
+                                <i class="fas fa-sticky-note"></i>
+                                <h3>ملاحظات إضافية</h3>
+                            </div>
+                            <div class="form-card-body">
+                                <div class="form-group" style="margin-bottom:0">
+                                    <textarea id="order-notes" name="notes" rows="3" placeholder="أي ملاحظات إضافية حول طلبك (اختياري)"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <div style="margin-top:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-3)">
+                            <button type="submit" class="btn btn-success btn-xl btn-full">
+                                <i class="fas fa-check-circle"></i> تأكيد الطلب
+                            </button>
+                            <a href="cart.html" class="btn btn-ghost btn-full" style="justify-content:center">
+                                <i class="fas fa-arrow-right"></i> العودة للسلة
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Summary -->
+                <div id="checkout-summary"><!-- loaded by checkout.js --></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container">
+        <div class="footer-top">
+            <div class="footer-brand"><div class="logo-text">مكتبتي</div><p id="footer-about">مكتبتي — وجهتك للكتب العربية</p><div class="footer-social"><a href="#" id="facebook-link"><i class="fab fa-facebook-f"></i></a><a href="#" id="instagram-link"><i class="fab fa-instagram"></i></a><a href="#" id="twitter-link"><i class="fab fa-twitter"></i></a></div></div>
+            <div class="footer-col"><h4>روابط سريعة</h4><ul><li><a href="index.html">الرئيسية</a></li><li><a href="fixed-stock.html">الكتب المتاحة</a></li><li><a href="single-copy.html">نسخة واحدة</a></li><li><a href="categories.html">التصنيفات</a></li></ul></div>
+            <div class="footer-col"><h4>تواصل معنا</h4><p id="footer-contact">info@maktabti.com</p></div>
+            <div class="footer-col"><h4>المتجر</h4><ul><li><a href="cart.html">السلة</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><span>© 2024 مكتبتي</span><span class="footer-ornament">✦ ✦ ✦</span></div>
+    </div></footer>
+
+    <script src="js/config.js"></script><script src="js/supabase-client.js"></script><script src="js/placeholder.js"></script><script src="js/utils.js"></script><script src="js/i18n.js"></script><script src="js/checkout.js"></script>
+    <script>document.getElementById('menu-toggle').addEventListener('click',()=>document.getElementById('mobile-nav').classList.toggle('open'));</script>
+</body>
+</html>

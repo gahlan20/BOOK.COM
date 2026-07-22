@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تم استلام طلبك - مكتبتي">
+    <title>تم استلام طلبك - مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* ---- Invoice Card ---- */
+        .invoice-wrapper {
+            max-width: 520px;
+            margin: 40px auto;
+            padding: 0 16px 40px;
+        }
+
+        .invoice-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* top green banner */
+        .invoice-header {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px 24px;
+        }
+
+        .invoice-header .check-circle {
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 28px;
+        }
+
+        .invoice-header h2 {
+            font-size: 20px;
+            margin: 0 0 6px;
+            font-weight: 700;
+        }
+
+        .invoice-header .store-name {
+            font-size: 13px;
+            opacity: 0.85;
+            margin: 0;
+        }
+
+        /* order number pill */
+        .order-number-pill {
+            background: var(--light-color, #ecf0f1);
+            text-align: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-number-pill .label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+        }
+
+        .order-number-pill .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            letter-spacing: 1px;
+        }
+
+        /* invoice body */
+        .invoice-body {
+            padding: 20px;
+        }
+
+        .invoice-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 18px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .invoice-section-title:first-child { margin-top: 0; }
+
+        /* customer info rows */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 7px 0;
+            font-size: 14px;
+            border-bottom: 1px dashed #f5f5f5;
+            gap: 12px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-row .key {
+            color: #7f8c8d;
+            flex-shrink: 0;
+        }
+
+        .info-row .val {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: left;
+            word-break: break-word;
+        }
+
+        [dir="rtl"] .info-row .val { text-align: right; }
+
+        /* items table */
+        .invoice-items {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .invoice-items thead th {
+            background: #f8f9fa;
+            padding: 8px 10px;
+            text-align: right;
+            font-weight: 600;
+            color: #555;
+            font-size: 12px;
+        }
+
+        .invoice-items tbody td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #2c3e50;
+            vertical-align: top;
+        }
+
+        .invoice-items tbody tr:last-child td { border-bottom: none; }
+
+        .item-title { font-weight: 600; }
+        .item-author { font-size: 11px; color: #7f8c8d; margin-top: 2px; }
+
+        /* totals */
+        .invoice-totals {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 14px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 4px 0;
+            color: #555;
+        }
+
+        .total-row.grand {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-top: 8px;
+            padding-top: 10px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .total-row.grand .price { color: #e74c3c; }
+
+        /* invoice footer note */
+        .invoice-note {
+            text-align: center;
+            font-size: 12px;
+            color: #7f8c8d;
+            padding: 16px 20px;
+            border-top: 1px solid #f0f0f0;
+            line-height: 1.6;
+        }
+
+        /* action buttons outside card */
+        .invoice-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-save-img {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(52,152,219,0.4);
+            transition: all 0.25s ease;
+        }
+
+        .btn-save-img:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #1f6fa3 100%);
+            box-shadow: 0 7px 25px rgba(52,152,219,0.55);
+            transform: translateY(-2px);
+        }
+
+        .btn-home {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 50px;
+            border: 2px solid #dee2e6;
+            background: transparent;
+            color: #7f8c8d;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        .btn-home:hover {
+            border-color: #2c3e50;
+            color: #2c3e50;
+            background: #f8f9fa;
+        }
+
+        /* saving spinner */
+        .saving-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            color: white;
+            font-size: 18px;
+        }
+        .saving-overlay.active { display: flex; }
+        .saving-spinner {
+            width: 48px; height: 48px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="ابحث عن كتاب، مؤلف، أو تصنيف...">
+                    <button type="button" id="search-btn"><i class="fas fa-search"></i></button>
+                </div>
+                <a href="cart.html" class="cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">الرئيسية</a></li>
+                    <li><a href="fixed-stock.html">الكتب المتاحة</a></li>
+                    <li><a href="single-copy.html">نسخة واحدة</a></li>
+                    <li><a href="categories.html">التصنيفات</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Invoice Section -->
+    <section class="success-section" style="background: #f4f6f8; padding: 30px 0 60px;">
+        <div class="invoice-wrapper">
+
+            <!-- ★ The card that gets saved as image ★ -->
+            <div class="invoice-card" id="invoice-card">
+
+                <div class="invoice-header">
+                    <div class="check-circle"><i class="fas fa-check"></i></div>
+                    <h2>تم استلام طلبك بنجاح!</h2>
+                    <p class="store-name" id="store-name-invoice">مكتبتي</p>
+                </div>
+
+                <div class="order-number-pill">
+                    <p class="label">رقم الطلب</p>
+                    <p class="value" id="invoice-order-number">—</p>
+                </div>
+
+                <div class="invoice-body">
+                    <!-- Customer info -->
+                    <p class="invoice-section-title">بيانات العميل</p>
+                    <div class="info-row">
+                        <span class="key">الاسم</span>
+                        <span class="val" id="inv-name">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="key">الموبايل</span>
+                        <span class="val" id="inv-mobile">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="key">فيسبوك</span>
+                        <span class="val" id="inv-facebook">—</span>
+                    </div>
+
+                    <!-- Delivery -->
+                    <p class="invoice-section-title">التوصيل</p>
+                    <div class="info-row">
+                        <span class="key">الطريقة</span>
+                        <span class="val" id="inv-delivery">—</span>
+                    </div>
+                    <div id="inv-shipping-details"></div>
+
+                    <!-- Items -->
+                    <p class="invoice-section-title">المنتجات</p>
+                    <table class="invoice-items">
+                        <thead>
+                            <tr>
+                                <th>الكتاب</th>
+                                <th style="text-align:center">الكمية</th>
+                                <th style="text-align:left">السعر</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inv-items">
+                            <tr><td colspan="3">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Totals -->
+                    <div class="invoice-totals">
+                        <div class="total-row">
+                            <span>المجموع الفرعي</span>
+                            <span id="inv-subtotal">—</span>
+                        </div>
+                        <div class="total-row">
+                            <span>رسوم الخدمة</span>
+                            <span id="inv-service">—</span>
+                        </div>
+                        <div class="total-row grand">
+                            <span>الإجمالي</span>
+                            <span class="price" id="inv-total">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="info-row" style="margin-top:14px">
+                        <span class="key">تاريخ الطلب</span>
+                        <span class="val" id="inv-date">—</span>
+                    </div>
+                </div>
+
+                <div class="invoice-note">
+                    سنتواصل معك عبر فيسبوك لتأكيد التفاصيل وترتيب الاستلام أو الشحن
+                </div>
+            </div>
+            <!-- end invoice-card -->
+
+            <!-- Action buttons (outside card so they don't appear in the image) -->
+            <div class="invoice-actions">
+                <button class="btn-save-img" onclick="saveInvoiceAsImage()">
+                    <i class="fas fa-download"></i>
+                    حفظ الفاتورة كصورة
+                </button>
+                <a href="index.html" class="btn-home">
+                    <i class="fas fa-home"></i>
+                    العودة للرئيسية
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Saving overlay -->
+    <div class="saving-overlay" id="saving-overlay">
+        <div class="saving-spinner"></div>
+        <span>جاري حفظ الصورة...</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>عن المتجر</h3>
+                    <p id="footer-about">مكتبتي - وجهتك المثالية للكتب العربية</p>
+                </div>
+                <div class="footer-section">
+                    <h3>روابط سريعة</h3>
+                    <ul>
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="fixed-stock.html">الكتب المتاحة</a></li>
+                        <li><a href="single-copy.html">نسخة واحدة</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>تواصل معنا</h3>
+                    <p id="footer-contact">info@maktabti.com</p>
+                    <div class="social-links">
+                        <a href="#" id="facebook-link"><i class="fab fa-facebook"></i></a>
+                        <a href="#" id="instagram-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" id="twitter-link"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 مكتبتي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/placeholder.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/i18n.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const orderNumber = new URLSearchParams(window.location.search).get('order');
+        if (!orderNumber) return;
+
+        // Try to get from localStorage first (fast)
+        const cached = localStorage.getItem('last_order_data');
+        if (cached) {
+            try { renderInvoice(JSON.parse(cached)); } catch(e) {}
+        }
+
+        // Also fetch from DB to get full data
+        try {
+            const client = getSupabase();
+            if (!client) return;
+
+            const { data: order } = await client
+                .from('orders')
+                .select('*')
+                .eq('order_number', orderNumber)
+                .single();
+
+            if (!order) return;
+
+            const { data: items } = await client
+                .from('order_items')
+                .select('*')
+                .eq('order_id', order.id);
+
+            renderInvoice({ order, items: items || [] });
+
+            // Load site name
+            const { data: settings } = await client.from('settings').select('site_name').single();
+            if (settings?.site_name) {
+                document.getElementById('store-name-invoice').textContent = settings.site_name;
+            }
+        } catch(e) { console.error(e); }
+    });
+
+    function renderInvoice({ order, items }) {
+        const fmt = (n) => `${Number(n).toLocaleString('ar-EG')} ${CONFIG.currency}`;
+        const deliveryLabels = {
+            pickup: 'استلام من المتجر',
+            shipping: 'شحن إلى العنوان'
+        };
+        const shippingLabels = {
+            egypt_post_ems: 'بريد مصر - EMS',
+            egypt_post_easybox: 'بريد مصر - Easy Box',
+            egypt_post_regular: 'بريد مصر - عادي',
+            courier: 'شركة شحن'
+        };
+
+        document.getElementById('invoice-order-number').textContent = order.order_number || '—';
+        document.getElementById('inv-name').textContent     = order.customer_name || '—';
+        document.getElementById('inv-mobile').textContent   = order.mobile || '—';
+        document.getElementById('inv-facebook').textContent = order.facebook_name || '—';
+        document.getElementById('inv-delivery').textContent = deliveryLabels[order.delivery_method] || order.delivery_method;
+        document.getElementById('inv-subtotal').textContent = fmt(order.subtotal);
+        document.getElementById('inv-service').textContent  = fmt(order.service_fee);
+        document.getElementById('inv-total').textContent    = fmt(order.total);
+        document.getElementById('inv-date').textContent     = new Date(order.created_at || Date.now())
+            .toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+
+        // Shipping details
+        const shippingDiv = document.getElementById('inv-shipping-details');
+        if (order.delivery_method === 'shipping' && order.shipping_type) {
+            let html = `<div class="info-row"><span class="key">نوع الشحن</span><span class="val">${shippingLabels[order.shipping_type] || order.shipping_type}</span></div>`;
+            if (order.governorate)      html += `<div class="info-row"><span class="key">المحافظة</span><span class="val">${order.governorate}</span></div>`;
+            if (order.post_office_name) html += `<div class="info-row"><span class="key">مكتب البريد</span><span class="val">${order.post_office_name}</span></div>`;
+            if (order.shipping_address) html += `<div class="info-row"><span class="key">العنوان</span><span class="val">${order.shipping_address}</span></div>`;
+            shippingDiv.innerHTML = html;
+        }
+
+        // Items
+        const tbody = document.getElementById('inv-items');
+        if (items && items.length > 0) {
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td>
+                        <div class="item-title">${item.product_title || '—'}</div>
+                        <div class="item-author">${item.product_author || ''}</div>
+                    </td>
+                    <td style="text-align:center">${item.quantity}</td>
+                    <td style="text-align:left">${fmt(item.price * item.quantity)}</td>
+                </tr>`).join('');
+        } else {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#aaa">—</td></tr>';
+        }
+    }
+
+    // Save invoice as image using html2canvas
+    async function saveInvoiceAsImage() {
+        const card    = document.getElementById('invoice-card');
+        const overlay = document.getElementById('saving-overlay');
+
+        overlay.classList.add('active');
+
+        try {
+            const canvas = await html2canvas(card, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                logging: false
+            });
+
+            const link = document.createElement('a');
+            const orderNum = document.getElementById('invoice-order-number').textContent.trim();
+            link.download = `فاتورة-${orderNum}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        } catch(e) {
+            console.error(e);
+            alert('حدث خطأ أثناء حفظ الصورة. جرب السكرين شوت يدوياً.');
+        } finally {
+            overlay.classList.remove('active');
+        }
+    }
+    </script>
+</body>
+</html>

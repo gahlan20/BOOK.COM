@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تفاصيل الكتاب — مكتبتي">
+    <title>تفاصيل الكتاب — مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231F2D3D'/><text x='16' y='23' text-anchor='middle' fill='%23C9A227' font-size='18' font-family='serif' font-weight='bold'>م</text></svg>">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="index.html" class="logo-link"><div class="logo-icon">م</div><span class="logo-text">مكتبتي</span></a>
+                <div class="header-search"><div class="search-bar"><input type="text" id="search-input" placeholder="ابحث..."><button type="button" id="search-btn"><i class="fas fa-search"></i></button></div></div>
+                <div class="header-actions">
+                    <a href="cart.html" class="cart-btn"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cart-count">0</span></a>
+                    <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+                </div>
+            </div>
+        </div>
+        <nav class="main-nav"><div class="container"><ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="single-copy.html">نسخة واحدة</a></li>
+            <li><a href="fixed-stock.html">الكتب المتاحة</a></li>
+            
+            <li><a href="categories.html">التصنيفات</a></li>
+        </ul></div></nav>
+        <nav class="mobile-nav" id="mobile-nav">
+            <a href="index.html">الرئيسية</a><a href="fixed-stock.html">الكتب المتاحة</a>
+            <a href="single-copy.html">نسخة واحدة</a><a href="categories.html">التصنيفات</a>
+        </nav>
+    </header>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar">
+        <div class="container">
+            <a href="index.html">الرئيسية</a>
+            <span class="sep">/</span>
+            <a href="#" id="breadcrumb-category">التصنيف</a>
+            <span class="sep">/</span>
+            <span id="breadcrumb-product">الكتاب</span>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="section-wrapper bg-ivory">
+        <div class="container">
+            <div id="product-details">
+                <!-- loaded by product.js -->
+                <div class="product-detail-layout">
+                    <div class="product-gallery-sticky">
+                        <div class="main-image-wrap skeleton" style="aspect-ratio:3/4"></div>
+                    </div>
+                    <div style="padding-top:var(--sp-4)">
+                        <div class="skeleton skeleton-line w-50" style="height:12px;margin-bottom:12px"></div>
+                        <div class="skeleton skeleton-line" style="height:28px;margin-bottom:10px"></div>
+                        <div class="skeleton skeleton-line w-75" style="height:18px;margin-bottom:20px"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="section-wrapper bg-white">
+        <div class="container">
+            <h2 class="section-title"><i class="fas fa-bookmark title-icon"></i>كتب ذات صلة</h2>
+            <div class="products-grid" id="related-products"></div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container">
+        <div class="footer-top">
+            <div class="footer-brand"><div class="logo-text">مكتبتي</div><p id="footer-about">مكتبتي — وجهتك للكتب العربية</p><div class="footer-social"><a href="#" id="facebook-link"><i class="fab fa-facebook-f"></i></a><a href="#" id="instagram-link"><i class="fab fa-instagram"></i></a><a href="#" id="twitter-link"><i class="fab fa-twitter"></i></a></div></div>
+            <div class="footer-col"><h4>روابط سريعة</h4><ul><li><a href="index.html">الرئيسية</a></li><li><a href="fixed-stock.html">الكتب المتاحة</a></li><li><a href="single-copy.html">نسخة واحدة</a></li><li><a href="categories.html">التصنيفات</a></li></ul></div>
+            <div class="footer-col"><h4>تواصل معنا</h4><p id="footer-contact">info@maktabti.com</p></div>
+            <div class="footer-col"><h4>المتجر</h4><ul><li><a href="cart.html">السلة</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><span>© 2024 مكتبتي</span><span class="footer-ornament">✦ ✦ ✦</span></div>
+    </div></footer>
+
+    <!-- Image Zoom Modal -->
+    <div class="modal" id="image-modal">
+        <div class="modal-content" style="background:transparent;box-shadow:none;max-width:90vw">
+            <button class="modal-close" onclick="closeImageModal()" style="position:absolute;top:-50px;right:0">&times;</button>
+            <img id="zoomed-image" src="" alt="" style="max-width:100%;max-height:90vh;border-radius:var(--r-lg)">
+        </div>
+    </div>
+
+    <script src="js/config.js"></script><script src="js/supabase-client.js"></script><script src="js/placeholder.js"></script><script src="js/utils.js"></script><script src="js/i18n.js"></script><script src="js/product.js"></script>
+    <script>document.getElementById('menu-toggle').addEventListener('click',()=>document.getElementById('mobile-nav').classList.toggle('open'));</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="إدارة الطلبات - مكتبتي">
+    <title>إدارة الطلبات - مكتبتي</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="alternate icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%232c3e50'/><text x='16' y='22' text-anchor='middle' fill='%23ffffff' font-size='18' font-family='Arial'>م</text></svg>">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h2>لوحة التحكم</h2>
+                <p>مكتبتي</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> الإحصائيات</a></li>
+                    <li><a href="products.html"><i class="fas fa-book"></i> المنتجات</a></li>
+                    <li><a href="orders.html" class="active"><i class="fas fa-shopping-bag"></i> الطلبات</a></li>
+                    <li><a href="categories.html"><i class="fas fa-folder"></i> التصنيفات</a></li>
+                    <li><a href="settings.html"><i class="fas fa-cog"></i> الإعدادات</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="../index.html" target="_blank"><i class="fas fa-external-link-alt"></i> عرض المتجر</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>إدارة الطلبات</h1>
+                <div class="admin-user">
+                    <span id="admin-email">admin@maktabti.com</span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <!-- Filters -->
+                <div class="admin-section">
+                    <div class="section-header">
+                        <h2>الطلبات</h2>
+                        <button class="btn btn-secondary" onclick="clearCache()">
+                            <i class="fas fa-trash"></i> مسح البيانات المخزنة
+                        </button>
+                    </div>
+
+                    <div class="filters-row">
+                        <div class="filter-group">
+                            <label>الحالة</label>
+                            <select id="filter-status">
+                                <option value="">الكل</option>
+                                <option value="pending">قيد الانتظار</option>
+                                <option value="confirmed">مؤكد</option>
+                                <option value="shipping">قيد الشحن</option>
+                                <option value="delivered">تم التوصيل</option>
+                                <option value="cancelled">ملغي</option>
+                                <option value="completed">مكتمل</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>رقم الطلب</label>
+                            <input type="text" id="filter-order-number" placeholder="ابحث برقم الطلب">
+                        </div>
+                        <div class="filter-group">
+                            <label>العميل</label>
+                            <input type="text" id="filter-customer" placeholder="اسم العميل">
+                        </div>
+                        <div class="filter-group">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-secondary" onclick="filterOrders()">تصفية</button>
+                        </div>
+                    </div>
+
+                    <!-- Orders Table -->
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>العميل</th>
+                                    <th>الموبايل</th>
+                                    <th>طريقة التوصيل</th>
+                                    <th>الإجمالي</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table">
+                                <!-- Orders will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="order-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>تفاصيل الطلب</h3>
+                <button class="modal-close" onclick="closeOrderModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="order-details">
+                <!-- Order details will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeOrderModal()">إغلاق</button>
+                <button type="button" class="btn btn-primary" onclick="printOrder()">طباعة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div class="modal" id="status-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>تحديث حالة الطلب</h3>
+                <button class="modal-close" onclick="closeStatusModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="status-form">
+                    <input type="hidden" id="status-order-id">
+                    <div class="form-group">
+                        <label for="order-status">الحالة الجديدة *</label>
+                        <select id="order-status" required>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="confirmed">مؤكد</option>
+                            <option value="shipping">قيد الشحن</option>
+                            <option value="delivered">تم التوصيل</option>
+                            <option value="cancelled">ملغي</option>
+                            <option value="completed">مكتمل</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeStatusModal()">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="updateOrderStatus()">تحديث</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/supabase-client.js"></script>
+    <script src="../js/placeholder.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="orders.js"></script>
+    
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<script>
+function toggleSidebar() {
+    document.querySelector('.admin-sidebar').classList.toggle('active');
+    document.getElementById('sidebar-overlay').classList.toggle('active');
+}
+
+function closeSidebar() {
+    document.querySelector('.admin-sidebar').classList.remove('active');
+    document.getElementById('sidebar-overlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
+
